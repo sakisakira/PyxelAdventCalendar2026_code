@@ -1,0 +1,79 @@
+import pyxel
+from pyxel.cube import Node, Vec3, Camera, Mat4, Mesh, Shading
+import math
+
+TITLE = "No Shading"
+REVISION = "2026-12-13"
+
+GIF = "00.gif"
+FRAES = 120
+
+class Girl(Node):
+    def __init__(self):
+        super().__init__()
+        mesh = Mesh.from_glb("girl_model.glb")
+        self.motions = [
+            next(motion for motion in mesh.motions if motion.name == name)
+            for name in ["standby"]
+        ]
+        self.actor = Node.from_mesh(mesh)
+        self.transform = Mat4.from_translation(Vec3(0.0, 0.0, 0.0))
+        self.add_child(self.actor)
+        self.actor.play_motion(self.motions[0], speed=1.0, loop=True)
+
+    def coordinate(self):
+        return self.transform.pos + Vec3(0.0, 2.3, 0.0)
+
+class App:
+    def __init__(self):
+        self.width = 320
+        self.height = 240
+        pyxel.init(self.width, self.height, title=TITLE)
+        pyxel.mouse(True)
+
+        self.scene = Node()
+        self.scene.camera = Camera()
+        self.scene.camera.near = 0.1
+        self.scene.camera.far = 10.0
+        self.scene.camera.clear_color = 7
+        self.scene.camera.fov = 45.0
+
+        self.girl = Girl()
+        self.scene.add_child(self.girl)
+
+        init_pos = Vec3(-1.0, 0, 1.0).normalize()
+        self.update_camera(init_pos.x, init_pos.z)
+
+        pyxel.run(self.update, self.draw)
+
+    def update(self):
+        xy = self.touch_input()
+        if (xy):
+            x, y = xy
+            self.update_camera(x, y)
+
+        self.scene.update()
+
+        if GIF and pyxel.frame_count > FRAES:
+            pyxel.screencast(GIF, scale=2)
+            pyxel.quit()
+
+    def touch_input(self):
+        if not pyxel.btn(pyxel.MOUSE_BUTTON_LEFT):
+            return False
+        x = (pyxel.mouse_x - self.width / 2) / self.width * 2
+        y = (pyxel.mouse_y - self.height / 2) / self.height * 2
+        if abs(x) < 0.5 and abs(y) < 0.5:
+            return False
+        len = (x * x + y * y) ** 0.5
+        return (x / len, y / len)
+
+    def update_camera(self, x, y):
+        eye = Vec3(-6.0 * x, 4.0, 6.0 * y)
+        self.scene.camera.transform = Mat4.look_at(eye, self.girl.coordinate())
+
+    def draw(self):
+        self.scene.draw(0, 0, pyxel.width, pyxel.height)
+        pyxel.text(5, 5, f"{TITLE}, Revision: {REVISION}", 13)
+
+App()
