@@ -5,6 +5,9 @@ from PIL import Image
 TITLE = "Custom Shading Palette"
 REVISION = "2026-12-13"
 
+GIF = None
+FRAES = 120
+
 class ColorPalette:
     FilePaths = ["palette00.png", "palette01.png", "palette02.png", "palette03.png"]
     MaxColors = 48 # (16 + 48) * 4 = 256 colors
@@ -161,6 +164,10 @@ class App:
             self.update_camera(x, y)
 
         self.scene.update()
+
+        if GIF and pyxel.frame_count > FRAES:
+            pyxel.screencast(GIF, scale=2)
+            pyxel.quit()
 
     def touch_input(self):
         if not pyxel.btn(pyxel.MOUSE_BUTTON_LEFT):

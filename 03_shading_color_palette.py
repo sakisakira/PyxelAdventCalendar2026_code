@@ -5,7 +5,7 @@ from PIL import Image
 TITLE = "Shading Color Palette"
 REVISION = "2026-12-13"
 
-GIF = "03.gif"
+GIF = None
 FRAES = 120
 
 class ColorPalette:

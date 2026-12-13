@@ -4,6 +4,9 @@ from pyxel.cube import Node, Vec3, Camera, Mat4, Mesh, Shading
 TITLE = "Default Shading"
 REVISION = "2026-12-13"
 
+GIF = None
+FRAES = 120
+
 class Girl(Node):
     def __init__(self):
         super().__init__()
@@ -54,19 +57,17 @@ class App:
 
         self.scene.update()
 
+        if GIF and pyxel.frame_count > FRAES:
+            pyxel.screencast(GIF, scale=2)
+            pyxel.quit()
+
     def touch_input(self):
         if not pyxel.btn(pyxel.MOUSE_BUTTON_LEFT):
-            self.last_pressed = False
             return False
-        just_pressed = not self.last_pressed
-        self.last_pressed = True
         x = (pyxel.mouse_x - self.width / 2) / self.width * 2
         y = (pyxel.mouse_y - self.height / 2) / self.height * 2
         if abs(x) < 0.5 and abs(y) < 0.5:
-            if just_pressed:
-                return (0, 0)
-            else:
-                return False
+            return False
         len = (x * x + y * y) ** 0.5
         return (x / len, y / len)
 

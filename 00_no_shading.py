@@ -5,7 +5,7 @@ import math
 TITLE = "No Shading"
 REVISION = "2026-12-13"
 
-GIF = "00.gif"
+GIF = None
 FRAES = 120
 
 class Girl(Node):
